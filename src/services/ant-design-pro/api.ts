@@ -2,27 +2,30 @@
 /* eslint-disable */
 import { request } from '@umijs/max';
 
-/** 获取当前的用户 GET /api/currentUser */
+// API 前缀常量
+const API_PREFIX = '/api/v1';
+
+/** 获取当前的用户 GET /api/v1/currentUser */
 export async function currentUser(options?: { [key: string]: any }) {
   return request<{
     data: API.CurrentUser;
-  }>('/api/currentUser', {
+  }>(`${API_PREFIX}/users/me`, {
     method: 'GET',
     ...(options || {}),
   });
 }
 
-/** 退出登录接口 POST /api/login/outLogin */
+/** 退出登录接口 POST /api/v1/login/outLogin */
 export async function outLogin(options?: { [key: string]: any }) {
-  return request<Record<string, any>>('/api/login/outLogin', {
+  return request<Record<string, any>>(`${API_PREFIX}/login/outLogin`, {
     method: 'POST',
     ...(options || {}),
   });
 }
 
-/** 登录接口 POST /api/login/account */
+/** 登录接口 POST /api/v1/login/account */
 export async function login(body: API.LoginParams, options?: { [key: string]: any }) {
-  return request<API.LoginResult>('/api/login/account', {
+  return request<API.LoginResult>(`${API_PREFIX}/auth/login`, {
     method: 'POST',
     headers: {
       'Content-Type': 'application/json',
@@ -32,15 +35,15 @@ export async function login(body: API.LoginParams, options?: { [key: string]: an
   });
 }
 
-/** 此处后端没有提供注释 GET /api/notices */
+/** 此处后端没有提供注释 GET /api/v1/notices */
 export async function getNotices(options?: { [key: string]: any }) {
-  return request<API.NoticeIconList>('/api/notices', {
+  return request<API.NoticeIconList>(`${API_PREFIX}/notices`, {
     method: 'GET',
     ...(options || {}),
   });
 }
 
-/** 获取规则列表 GET /api/rule */
+/** 获取规则列表 GET /api/v1/rule */
 export async function rule(
   params: {
     // query
@@ -51,7 +54,7 @@ export async function rule(
   },
   options?: { [key: string]: any },
 ) {
-  return request<API.RuleList>('/api/rule', {
+  return request<API.RuleList>(`${API_PREFIX}/rule`, {
     method: 'GET',
     params: {
       ...params,
@@ -60,9 +63,9 @@ export async function rule(
   });
 }
 
-/** 更新规则 PUT /api/rule */
+/** 更新规则 PUT /api/v1/rule */
 export async function updateRule(options?: { [key: string]: any }) {
-  return request<API.RuleListItem>('/api/rule', {
+  return request<API.RuleListItem>(`${API_PREFIX}/rule`, {
     method: 'POST',
     data: {
       method: 'update',
@@ -71,9 +74,9 @@ export async function updateRule(options?: { [key: string]: any }) {
   });
 }
 
-/** 新建规则 POST /api/rule */
+/** 新建规则 POST /api/v1/rule */
 export async function addRule(options?: { [key: string]: any }) {
-  return request<API.RuleListItem>('/api/rule', {
+  return request<API.RuleListItem>(`${API_PREFIX}/rule`, {
     method: 'POST',
     data: {
       method: 'post',
@@ -82,9 +85,9 @@ export async function addRule(options?: { [key: string]: any }) {
   });
 }
 
-/** 删除规则 DELETE /api/rule */
+/** 删除规则 DELETE /api/v1/rule */
 export async function removeRule(options?: { [key: string]: any }) {
-  return request<Record<string, any>>('/api/rule', {
+  return request<Record<string, any>>(`${API_PREFIX}/rule`, {
     method: 'POST',
     data: {
       method: 'delete',

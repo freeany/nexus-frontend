@@ -24,9 +24,17 @@ declare namespace API {
   };
 
   type LoginResult = {
-    status?: string;
-    type?: string;
-    currentAuthority?: string;
+    code: number;
+    accessToken: string;
+    user: {
+        id: number;
+        username: string;
+        email: string;
+        roles: string[];
+        isActive: true;
+    };
+    autoLogin: boolean | undefined;
+    type: string | undefined;
   };
 
   type PageParams = {
