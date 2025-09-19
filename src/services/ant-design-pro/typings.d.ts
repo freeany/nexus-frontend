@@ -3,24 +3,32 @@
 
 declare namespace API {
   type CurrentUser = {
-    name?: string;
-    avatar?: string;
-    userid?: string;
-    email?: string;
-    signature?: string;
-    title?: string;
-    group?: string;
-    tags?: { key?: string; label?: string }[];
-    notifyCount?: number;
-    unreadCount?: number;
-    country?: string;
-    access?: string;
-    geographic?: {
-      province?: { label?: string; key?: string };
-      city?: { label?: string; key?: string };
+    id: number;
+    username: string;
+    email: string;
+    isActive: boolean;
+    lastLoginAt: string;
+    createdAt: string;
+    updatedAt: string;
+    profile: {
+      id: number;
+      firstName: string;
+      lastName: string;
+      phone: string;
+      birthday: string;
+      gender: string;
+      address: string;
+      bio: string;
+      avatar: string;
+      company: string;
+      position: string;
     };
-    address?: string;
-    phone?: string;
+    roles: Array<{
+      id: number;
+      name: string;
+      description: string;
+      permissions: string[];
+    }>;
   };
 
   type LoginResult = {

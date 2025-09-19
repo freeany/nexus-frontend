@@ -17,7 +17,7 @@ export async function currentUser(options?: { [key: string]: any }) {
 
 /** 退出登录接口 POST /api/v1/login/outLogin */
 export async function outLogin(options?: { [key: string]: any }) {
-  return request<Record<string, any>>(`${API_PREFIX}/login/outLogin`, {
+  return request<Record<string, any>>(`${API_PREFIX}/auth/logout`, {
     method: 'POST',
     ...(options || {}),
   });

@@ -1,6 +1,8 @@
-﻿import type { RequestOptions } from '@@/plugin-request/request';
+import type { RequestOptions } from '@@/plugin-request/request';
 import type { RequestConfig } from '@umijs/max';
 import { message, notification } from 'antd';
+import { history } from '@umijs/max';
+import { getToken, removeToken } from '@/utils';
 
 // 错误处理方案： 错误类型
 enum ErrorShowType {
@@ -17,6 +19,16 @@ interface ResponseStructure {
   errorCode?: number;
   errorMessage?: string;
   showType?: ErrorShowType;
+}
+
+// 后端错误响应结构
+interface ErrorResponseStructure {
+  code: number;
+  timestamp: string;
+  path: string;
+  method: string;
+  message: string;
+  error: string;
 }
 
 /**
@@ -72,7 +84,23 @@ export const errorConfig: RequestConfig = {
       } else if (error.response) {
         // Axios 的错误
         // 请求成功发出且服务器也响应了状态码，但状态代码超出了 2xx 的范围
+
+        // 处理401未授权错误 - token过期或无效
+        if (error.response.status === 401) {
+          // 清除本地存储的token
+          removeToken();
+          // 显示错误提示
+          message.error('登录已过期，请重新登录');
+          // 跳转到登录页面
+          const currentPath = window.location.pathname;
+          if (currentPath !== '/user/login') {
+            history.push(`/user/login?redirect=${encodeURIComponent(currentPath)}`);
+          }
+          return;
+        }
+
         // message.error(`Response status:${error.response.status}`);
+        throw error.response.data as ErrorResponseStructure;
       } else if (error.request) {
         // 请求已经成功发起，但没有收到响应
         // \`error.request\` 在浏览器中是 XMLHttpRequest 的实例，
@@ -88,6 +116,15 @@ export const errorConfig: RequestConfig = {
   // 请求拦截器
   requestInterceptors: [
     (config: RequestOptions) => {
+      // 自动携带token
+      const token = getToken();
+      if (token) {
+        config.headers = {
+          ...config.headers,
+          Authorization: `Bearer ${token}`,
+        };
+      }
+
       // 拦截请求配置，进行个性化处理。
       const url = config?.url?.concat('');
       return { ...config, url };
@@ -103,6 +140,8 @@ export const errorConfig: RequestConfig = {
       if (data?.success === false) {
         message.error('请求失败！');
       }
+      console.log('拦截了response111');
+
       return response;
     },
   ],

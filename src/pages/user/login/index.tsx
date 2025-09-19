@@ -27,6 +27,7 @@ import { Footer } from '@/components';
 import { login } from '@/services/ant-design-pro/api';
 import { getFakeCaptcha } from '@/services/ant-design-pro/login';
 import Settings from '../../../../config/defaultSettings';
+import { setToken } from '@/utils';
 
 const useStyles = createStyles(({ token }) => {
   return {
@@ -111,8 +112,9 @@ const LoginMessage: React.FC<{
 };
 
 const Login: React.FC = () => {
-  const [userLoginState, setUserLoginState] = useState<API.LoginResult>({} as API.LoginResult);
   const [type, setType] = useState<string>('account');
+  const [loginError, setLoginError] = useState<string>(''); // 用于控制错误信息显示
+  const [submitting, setSubmitting] = useState(false);
   const { initialState, setInitialState } = useModel('@@initialState');
   const { styles } = useStyles();
   const { message } = App.useApp();
@@ -131,34 +133,45 @@ const Login: React.FC = () => {
   };
 
   const handleSubmit = async (values: API.LoginParams) => {
+    setSubmitting(true);
+    setLoginError(''); // 清除之前的错误信息
+
     try {
-      // 登录
       const loginResult = await login({ ...values, type });
-      if (loginResult.code === 200) {
-        const defaultLoginSuccessMessage = intl.formatMessage({
-          id: 'pages.login.success',
-          defaultMessage: '登录成功！',
-        });
-        message.success(defaultLoginSuccessMessage);
-        return
+
+      // 登录成功后存储token
+      setToken(loginResult.accessToken)
+
+      // 登录成功（如果失败会抛出异常）
+      const defaultLoginSuccessMessage = intl.formatMessage({
+        id: 'pages.login.success',
+        defaultMessage: '登录成功！',
+      });
+      message.success(defaultLoginSuccessMessage);
+
+      setTimeout(async () => {
         await fetchUserInfo();
         const urlParams = new URL(window.location.href).searchParams;
         window.location.href = urlParams.get('redirect') || '/';
+      }, 500)
+    } catch (error: any) {
+      let errorMsg = ''
+      if (error.message) {
+        errorMsg = error.message || '登录失败'
+      } else {
+        // 处理其他类型的错误
+        const defaultLoginFailureMessage = intl.formatMessage({
+          id: 'pages.login.failure',
+          defaultMessage: '登录失败，请重试！',
+        });
+        errorMsg = defaultLoginFailureMessage
       }
-    } catch (error) {
-      const defaultLoginFailureMessage = intl.formatMessage({
-        id: 'pages.login.failure',
-        defaultMessage: '登录失败，请重试！',
-      });
-      message.error(defaultLoginFailureMessage);
-      // 如果失败去设置用户错误信息
-      // setUserLoginState(loginResult);
+      setLoginError(errorMsg);
+      // message.error(errorMsg);
+    } finally {
+      setSubmitting(false);
     }
   };
-
-  const { type: loginType, code } = userLoginState;
-  const status = code === 200 ? 'success' : 'error';
-  console.log(status,'status');
 
   return (
     <div className={styles.container}>
@@ -189,7 +202,7 @@ const Login: React.FC = () => {
             id: 'pages.layouts.userLayout.title',
           })}
           initialValues={{
-            autoLogin: true,
+            autoLogin: true
           }}
           actions={[
             <FormattedMessage
@@ -199,6 +212,21 @@ const Login: React.FC = () => {
             />,
             <ActionIcons key="icons" />,
           ]}
+          submitter={{
+            searchConfig: {
+              submitText: intl.formatMessage({
+                id: 'pages.login.submit',
+                defaultMessage: '登录',
+              }),
+            },
+            submitButtonProps: {
+              loading: submitting,
+              size: 'large',
+              style: {
+                width: '100%',
+              },
+            },
+          }}
           onFinish={async (values) => {
             await handleSubmit(values as API.LoginParams);
           }}
@@ -225,13 +253,8 @@ const Login: React.FC = () => {
             ]}
           />
 
-          {status === 'error' && type === 'account' && (
-            <LoginMessage
-              content={intl.formatMessage({
-                id: 'pages.login.accountLogin.errorMessage',
-                defaultMessage: '账户或密码错误(admin/ant.design)',
-              })}
-            />
+          {loginError && type === 'account' && (
+            <LoginMessage content={loginError} />
           )}
           {type === 'account' && (
             <>
@@ -243,7 +266,7 @@ const Login: React.FC = () => {
                 }}
                 placeholder={intl.formatMessage({
                   id: 'pages.login.username.placeholder',
-                  defaultMessage: '用户名: admin or user',
+                  defaultMessage: '请输入用户名',
                 })}
                 rules={[
                   {
@@ -265,7 +288,7 @@ const Login: React.FC = () => {
                 }}
                 placeholder={intl.formatMessage({
                   id: 'pages.login.password.placeholder',
-                  defaultMessage: '密码: ant.design',
+                  defaultMessage: '请输入密码',
                 })}
                 rules={[
                   {
@@ -282,8 +305,8 @@ const Login: React.FC = () => {
             </>
           )}
 
-          {status === 'error' && type === 'mobile' && (
-            <LoginMessage content="验证码错误" />
+          {loginError && type === 'mobile' && (
+            <LoginMessage content={loginError} />
           )}
           {type === 'mobile' && (
             <>
