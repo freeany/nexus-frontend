@@ -17,7 +17,7 @@ export type UpdateFormProps = {
   values: Partial<API.CurrentUser> & { id: number };
 };
 
-const UpdateForm: React.FC<UpdateFormProps> = ({ trigger, values }) => {
+const UpdateForm: React.FC<UpdateFormProps> = ({trigger, onOk, values }) => {
   const intl = useIntl();
   const [messageApi, contextHolder] = message.useMessage();
   const [visible, setVisible] = useState(false);
@@ -53,6 +53,9 @@ const UpdateForm: React.FC<UpdateFormProps> = ({ trigger, values }) => {
         })
       );
       setVisible(false);
+      console.log('onOk', onOk);
+
+      onOk?.();
     },
     onError: () => {
       messageApi.error(
@@ -94,6 +97,7 @@ const UpdateForm: React.FC<UpdateFormProps> = ({ trigger, values }) => {
           );
         }}
         onFinish={async (formValues: API.CurrentUser) => {
+          // 直接使用formValues，因为字段名已经包含了正确的嵌套结构
           await run(values.id, formValues);
           return true;
         }}
@@ -135,13 +139,13 @@ const UpdateForm: React.FC<UpdateFormProps> = ({ trigger, values }) => {
         </StepsForm.StepForm>
 
         <StepsForm.StepForm
-          name="personal"
+          name="profile"
           title="个人信息"
-          initialValues={initialValues.profile}
+          initialValues={initialValues}
         >
           <ProFormText
             width="md"
-            name="realName"
+            name={['profile', 'realName']}
             label="真实姓名"
             placeholder="请输入真实姓名"
             rules={[
@@ -150,7 +154,7 @@ const UpdateForm: React.FC<UpdateFormProps> = ({ trigger, values }) => {
           />
           <ProFormText
             width="md"
-            name="nickname"
+            name={['profile', 'nickname']}
             label="昵称"
             placeholder="请输入昵称"
             rules={[
@@ -159,7 +163,7 @@ const UpdateForm: React.FC<UpdateFormProps> = ({ trigger, values }) => {
           />
           <ProFormText
             width="md"
-            name="phone"
+            name={['profile', 'phone']}
             label="手机号"
             placeholder="请输入手机号"
             rules={[
@@ -168,7 +172,7 @@ const UpdateForm: React.FC<UpdateFormProps> = ({ trigger, values }) => {
           />
           <ProFormSelect
             width="md"
-            name="gender"
+            name={['profile', 'gender']}
             label="性别"
             placeholder="请选择性别"
             options={[
@@ -182,13 +186,13 @@ const UpdateForm: React.FC<UpdateFormProps> = ({ trigger, values }) => {
           />
           <ProFormDatePicker
             width="md"
-            name="birthday"
+            name={['profile', 'birthday']}
             label="出生日期"
             placeholder="请选择出生日期"
           />
           <ProFormText
             width="md"
-            name="address"
+            name={['profile', 'address']}
             label="地址"
             placeholder="请输入地址"
             rules={[
@@ -196,7 +200,7 @@ const UpdateForm: React.FC<UpdateFormProps> = ({ trigger, values }) => {
             ]}
           />
           <ProFormTextArea
-            name="bio"
+            name={['profile', 'bio']}
             label="个人简介"
             placeholder="请输入个人简介"
             rules={[
@@ -205,7 +209,7 @@ const UpdateForm: React.FC<UpdateFormProps> = ({ trigger, values }) => {
           />
           <ProFormText
             width="md"
-            name="avatar"
+            name={['profile', 'avatar']}
             label="头像URL"
             placeholder="请输入头像URL"
             rules={[
@@ -217,11 +221,11 @@ const UpdateForm: React.FC<UpdateFormProps> = ({ trigger, values }) => {
         <StepsForm.StepForm
           name="work"
           title="工作信息"
-          initialValues={initialValues.profile}
+          initialValues={initialValues}
         >
           <ProFormText
             width="md"
-            name="company"
+            name={['profile', 'company']}
             label="公司名称"
             placeholder="请输入公司名称"
             rules={[
@@ -230,7 +234,7 @@ const UpdateForm: React.FC<UpdateFormProps> = ({ trigger, values }) => {
           />
           <ProFormText
             width="md"
-            name="position"
+            name={['profile', 'position']}
             label="职位"
             placeholder="请输入职位"
             rules={[
@@ -239,7 +243,7 @@ const UpdateForm: React.FC<UpdateFormProps> = ({ trigger, values }) => {
           />
           <ProFormText
             width="md"
-            name="website"
+            name={['profile', 'website']}
             label="个人网站"
             placeholder="请输入个人网站URL"
             rules={[
@@ -251,11 +255,11 @@ const UpdateForm: React.FC<UpdateFormProps> = ({ trigger, values }) => {
         <StepsForm.StepForm
           name="social"
           title="社交账号"
-          initialValues={initialValues.profile}
+          initialValues={initialValues}
         >
           <ProFormText
             width="md"
-            name="wechat"
+            name={['profile', 'wechat']}
             label="微信号"
             placeholder="请输入微信号"
             rules={[
@@ -264,7 +268,7 @@ const UpdateForm: React.FC<UpdateFormProps> = ({ trigger, values }) => {
           />
           <ProFormText
             width="md"
-            name="qq"
+            name={['profile', 'qq']}
             label="QQ号"
             placeholder="请输入QQ号"
             rules={[
@@ -273,7 +277,7 @@ const UpdateForm: React.FC<UpdateFormProps> = ({ trigger, values }) => {
           />
           <ProFormText
             width="md"
-            name="weibo"
+            name={['profile', 'weibo']}
             label="微博账号"
             placeholder="请输入微博账号"
             rules={[

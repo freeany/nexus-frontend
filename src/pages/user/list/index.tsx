@@ -1,15 +1,38 @@
-import { userList } from "@/services/ant-design-pro/api";
+import { userList, deleteUser } from "@/services/ant-design-pro/api";
 import { EllipsisOutlined, PlusOutlined } from "@ant-design/icons";
 import type { ActionType, ProColumns } from "@ant-design/pro-components";
 import { ProTable } from "@ant-design/pro-components";
 import { FormattedMessage } from "@umijs/max";
-import { Button, Dropdown, Switch } from "antd";
+import { Button, Dropdown, Switch, message, Modal } from "antd";
 import { useRef } from "react";
 import UpdateForm from "./components/UpdateForm";
+import CreateForm from "./components/CreateForm";
 
 export default () => {
-  const actionRef = useRef<ActionType>(null);
+  const actionRef = useRef<ActionType | null>(null);
 
+  const reload = () => {
+     actionRef.current?.reload()
+  }
+
+  const handleDelete = async (record: API.User) => {
+    Modal.confirm({
+      title: '确认删除',
+      content: `确定要删除用户 "${record.username}" 吗？此操作不可恢复。`,
+      okText: '确认',
+      cancelText: '取消',
+      okType: 'danger',
+      onOk: async () => {
+        try {
+          await deleteUser(record.id);
+          message.success('删除成功');
+          reload();
+        } catch (error) {
+          message.error('删除失败，请重试');
+        }
+      },
+    });
+  };
   const columns: ProColumns<API.User>[] = [
     {
       dataIndex: "index",
@@ -52,6 +75,7 @@ export default () => {
     },
     {
       title: "状态",
+      key: "isActive",
       dataIndex: "isActive",
       valueType: "select",
       valueEnum: {
@@ -71,6 +95,7 @@ export default () => {
         //     </Tag>
         // </Space>
         <Switch
+          key={String(record.isActive)}
           defaultChecked={record.isActive}
           onChange={(e) => console.log(e)}
         />
@@ -102,14 +127,31 @@ export default () => {
     {
       title: "创建时间",
       dataIndex: "createdAt",
-      valueType: "dateTime",
+      valueType: "date",
+      hideInSearch: true,
+      fieldProps: {
+        format: "YYYY-MM-DD HH:mm:ss",
+      },
+    },
+    {
+      title: "创建日期范围",
+      dataIndex: "createdAtRange",
+      valueType: "dateRange",
+      hideInTable: true,
       search: {
         transform: (value) => {
           return {
-            startTime: value[0],
-            endTime: value[1],
+            startDate: value[0],
+            endDate: value[1],
           };
         },
+      },
+      fieldProps: {
+        format: "YYYY-MM-DD",
+        style: { width: '260px' },
+      },
+      formItemProps: {
+        style: { width: '300px' },
       },
     },
     {
@@ -125,9 +167,18 @@ export default () => {
         <UpdateForm
           trigger={<a>编辑</a>}
           key="edit"
-          onOk={actionRef.current?.reload}
+          onOk={() => {
+            reload()
+          }}
           values={record}
         />,
+        <a
+          key="delete"
+          style={{ color: '#ff4d4f' }}
+          onClick={() => handleDelete(record)}
+        >
+          删除
+        </a>,
       ],
     },
   ];
@@ -136,6 +187,9 @@ export default () => {
       columns={columns}
       actionRef={actionRef}
       cardBordered
+      search={{
+        labelWidth: 120,
+      }}
       request={userList}
       rowKey="id"
       options={{
@@ -148,18 +202,11 @@ export default () => {
         onChange: (page) => console.log(page),
       }}
       dateFormatter="string"
-      headerTitle="高级表格"
       toolBarRender={() => [
-        <Button
+        <CreateForm
           key="button"
-          icon={<PlusOutlined />}
-          onClick={() => {
-            actionRef.current?.reload();
-          }}
-          type="primary"
-        >
-          新建
-        </Button>,
+          reload={reload}
+        />,
         <Dropdown
           key="menu"
           menu={{

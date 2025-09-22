@@ -35,6 +35,17 @@ export async function login(body: API.LoginParams, options?: { [key: string]: an
   });
 }
 
+/** 删除用户 DELETE /api/v1/users/:id */
+export async function deleteUser(
+  userId: number,
+  options?: { [key: string]: any }
+) {
+  return request<{ success: boolean; message?: string }>(`${API_PREFIX}/users/${userId}`, {
+    method: 'DELETE',
+    ...(options || {}),
+  });
+}
+
 /** 此处后端没有提供注释 GET /api/v1/notices */
 export async function getNotices(options?: { [key: string]: any }) {
   return request<API.NoticeIconList>(`${API_PREFIX}/notices`, {
@@ -54,7 +65,12 @@ export async function userList(
   }
   delete paramsData.current;
   delete paramsData.pageSize;
-  const response = await request<API.UserListResponse>(`${API_PREFIX}/users`, paramsData);
+  
+  const response = await request<API.UserListResponse>(`${API_PREFIX}/users`, {
+    method: 'GET',
+    params: paramsData,
+    ...(options || {}),
+  });
 
   return {
     data: response.data || [],
@@ -70,6 +86,30 @@ export async function getUserById(
 ) {
   return request<API.CurrentUser>(`${API_PREFIX}/users/${userId}`, {
     method: 'GET',
+    ...(options || {}),
+  });
+}
+
+/** 创建新用户 POST /api/v1/users */
+export async function createUser(
+  body: {
+    username: string;
+    email: string;
+    password: string;
+    isActive?: boolean;
+    profile?: Partial<API.UserProfile>;
+  },
+  options?: { [key: string]: any }
+) {
+  return request<{
+    message: string;
+    data: API.CurrentUser;
+  }>(`${API_PREFIX}/users`, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+    },
+    data: body,
     ...(options || {}),
   });
 }

@@ -345,10 +345,14 @@ declare namespace API {
   };
 
   type UserListParams = {
-    username?: number;
-    email?: number;
+    username?: string;
+    email?: string;
+    phone?: string;
     isActive?: boolean;
+    search?: string;
     sortBy?: string;
     sortOrder?: string;
+    startTime?: string;
+    endTime?: string;
   } & PageParams;
 }
