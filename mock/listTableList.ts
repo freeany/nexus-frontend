@@ -18,7 +18,7 @@ const genList = (current: number, pageSize: number) => {
       ][i % 2],
       name: `TradeCode ${index}`,
       owner: '曲丽丽',
-      desc: '这是一段描述',
+      desc: '这是一段描述qq',
       callNo: Math.floor(Math.random() * 1000),
       status: Math.floor(Math.random() * 10) % 4,
       updatedAt: dayjs().format('YYYY-MM-DD'),
@@ -183,5 +183,7 @@ function postRule(req: Request, res: Response, u: string, b: Request) {
 
 export default {
   'GET /api/rule': getRule,
+  'GET /api/v1/rule': getRule,  // 添加v1版本的路径匹配
   'POST /api/rule': postRule,
+  'POST /api/v1/rule': postRule,  // 添加v1版本的路径匹配
 };

@@ -12,73 +12,84 @@
  */
 export default [
   {
-    path: '/user',
+    path: "/user",
     layout: false,
     routes: [
       {
-        name: 'login',
-        path: '/user/login',
-        component: './user/login',
+        name: "login",
+        path: "/user/login",
+        component: "./user/login",
       },
     ],
   },
   {
-    path: '/welcome',
-    name: 'welcome',
-    icon: 'smile',
-    component: './Welcome',
+    path: "/welcome",
+    name: "welcome",
+    icon: "smile",
+    component: "./Welcome",
   },
   {
-    path: '/admin',
-    name: 'admin',
-    icon: 'crown',
-    access: 'canAdmin',
+    path: "/admin",
+    name: "admin",
+    icon: "crown",
+    access: "canAdmin",
     routes: [
       {
-        path: '/admin',
-        redirect: '/admin/sub-page',
+        path: "/admin",
+        redirect: "/admin/sub-page",
       },
       {
-        path: '/admin/sub-page',
-        name: 'sub-page',
-        component: './Admin',
+        path: "/admin/sub-page",
+        name: "sub-page",
+        component: "./Admin",
       },
     ],
   },
   {
-    name: 'list.table-list',
-    icon: 'table',
-    path: '/list',
-    component: './table-list',
-  },
-  {
-    path: '/account',
-    name: 'account',
-    icon: 'user',
+    path: "/system",
+    name: "system",
+    icon: "table",
     routes: [
       {
-        path: '/account',
-        redirect: '/account/center',
+        name: "table-list",
+        path: "/system/table-list",
+        component: "./table-list",
       },
       {
-        path: '/account/center',
-        name: 'center',
-        component: './account/center',
-      },
-      {
-        path: '/account/settings',
-        name: 'settings',
-        component: './account/settings',
+        name: "user-list",
+        path: "/system/user-list",
+        component: "./user/list",
       },
     ],
   },
   {
-    path: '/',
-    redirect: '/welcome',
+    path: "/account",
+    name: "account",
+    icon: "user",
+    routes: [
+      {
+        path: "/account",
+        redirect: "/account/center",
+      },
+      {
+        path: "/account/center",
+        name: "center",
+        component: "./account/center",
+      },
+      {
+        path: "/account/settings",
+        name: "settings",
+        component: "./account/settings",
+      },
+    ],
   },
   {
-    path: '*',
+    path: "/",
+    redirect: "/welcome",
+  },
+  {
+    path: "*",
     layout: false,
-    component: './404',
+    component: "./404",
   },
 ];

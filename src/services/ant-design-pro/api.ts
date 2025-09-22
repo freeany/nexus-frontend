@@ -43,6 +43,53 @@ export async function getNotices(options?: { [key: string]: any }) {
   });
 }
 
+export async function userList(
+  params?: API.UserListParams,
+  options?: { [key: string]: any }
+) {
+  const paramsData = {
+    page: params?.current,
+    limit: params?.pageSize,
+    ...params
+  }
+  delete paramsData.current;
+  delete paramsData.pageSize;
+  const response = await request<API.UserListResponse>(`${API_PREFIX}/users`, paramsData);
+
+  return {
+    data: response.data || [],
+    success: true,
+    total: response.total || 0,
+  };
+}
+
+/** 根据ID获取用户信息 GET /api/v1/users/:id */
+export async function getUserById(
+  userId: number,
+  options?: { [key: string]: any }
+) {
+  return request<API.CurrentUser>(`${API_PREFIX}/users/${userId}`, {
+    method: 'GET',
+    ...(options || {}),
+  });
+}
+
+export async function updateUser(
+  userId: number,
+  body: Partial<API.CurrentUser>,
+  options?: { [key: string]: any }
+) {
+  return request<API.CurrentUser>(`${API_PREFIX}/users/${userId}`, {
+    method: 'PATCH',
+    headers: {
+      'Content-Type': 'application/json',
+    },
+    data: body,
+    ...(options || {}),
+  });
+}
+
+
 /** 获取规则列表 GET /api/v1/rule */
 export async function rule(
   params: {
@@ -54,7 +101,7 @@ export async function rule(
   },
   options?: { [key: string]: any },
 ) {
-  return request<API.RuleList>(`${API_PREFIX}/rule`, {
+  return request<API.RuleList>(`/api/rule`, {
     method: 'GET',
     params: {
       ...params,
@@ -65,7 +112,7 @@ export async function rule(
 
 /** 更新规则 PUT /api/v1/rule */
 export async function updateRule(options?: { [key: string]: any }) {
-  return request<API.RuleListItem>(`${API_PREFIX}/rule`, {
+  return request<API.RuleListItem>(`/api/rule`, {
     method: 'POST',
     data: {
       method: 'update',

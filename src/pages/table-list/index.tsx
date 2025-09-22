@@ -57,6 +57,7 @@ const TableList: React.FC = () => {
         return (
           <a
             onClick={() => {
+              console.log("点击了", entity)
               setCurrentRow(entity);
               setShowDetail(true);
             }}

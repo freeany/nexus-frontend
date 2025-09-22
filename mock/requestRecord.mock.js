@@ -28,7 +28,7 @@ module.exports = {
       phone: '0752-268888888',
     },
   },
-  'GET /api/rule': {
+  'GET /api/1rule123': {
     data: [
       {
         key: 99,
@@ -38,7 +38,7 @@ module.exports = {
           'https://gw.alipayobjects.com/zos/rmsportal/udxAbMEhpwthVVcjLXik.png',
         name: 'TradeCode 99',
         owner: '曲丽丽',
-        desc: '这是一段描述',
+        desc: '这是一段描述2',
         callNo: 503,
         status: '0',
         updatedAt: '2022-12-06T05:00:57.040Z',

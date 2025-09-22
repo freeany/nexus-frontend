@@ -2,6 +2,26 @@
 /* eslint-disable */
 
 declare namespace API {
+  type UserProfile = {
+    id: number;
+    firstName: string;
+    lastName: string;
+    phone: string;
+    birthday: string;
+    gender: string;
+    address: string;
+    bio: string;
+    avatar: string;
+    company: string;
+    position: string;
+  };
+  type UserRole = {
+    id: number;
+    name: string;
+    description: string;
+    permissions: string[];
+  };
+  // 当前用户的ts类型
   type CurrentUser = {
     id: number;
     username: string;
@@ -10,27 +30,11 @@ declare namespace API {
     lastLoginAt: string;
     createdAt: string;
     updatedAt: string;
-    profile: {
-      id: number;
-      firstName: string;
-      lastName: string;
-      phone: string;
-      birthday: string;
-      gender: string;
-      address: string;
-      bio: string;
-      avatar: string;
-      company: string;
-      position: string;
-    };
-    roles: Array<{
-      id: number;
-      name: string;
-      description: string;
-      permissions: string[];
-    }>;
+    profile: UserProfile;
+    roles: UserRole[];
   };
 
+  // 返回的登录结果的ts类型
   type LoginResult = {
     code: number;
     accessToken: string;
@@ -45,9 +49,10 @@ declare namespace API {
     type: string | undefined;
   };
 
+  // pageNum,pageSize, 关于page的ts类型
   type PageParams = {
-    current?: number;
-    pageSize?: number;
+    pageSize: number;
+    current: number;
   };
 
   type RuleListItem = {
@@ -77,6 +82,7 @@ declare namespace API {
     status?: string;
   };
 
+  // 登录的入参类型
   type LoginParams = {
     username?: string;
     password?: string;
@@ -314,4 +320,35 @@ declare namespace API {
       successRate: number;
     };
   };
+
+  // user-list页面
+
+  type User = {
+    id: number;
+    username: string;
+    email: string;
+    isActive: boolean;
+    lastLoginAt: string;
+    createdAt: string;
+    updatedAt: string;
+    profile: UserProfile;
+    roles: UserRole[];
+  };
+
+  type UserListResponse = {
+    message: string;
+    data: User[];
+    total: number;
+    page: number;
+    limit: number;
+    totalPages: number;
+  };
+
+  type UserListParams = {
+    username?: number;
+    email?: number;
+    isActive?: boolean;
+    sortBy?: string;
+    sortOrder?: string;
+  } & PageParams;
 }
